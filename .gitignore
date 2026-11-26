@@ -29,3 +29,6 @@ desktop.ini
 
 # Power BI temp files
 *.tmp
+
+# Matplotlib font cache
+.matplotlib_cache/
