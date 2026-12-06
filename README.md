@@ -125,5 +125,17 @@ Open `http://127.0.0.1:8505/index.html` in your browser. It includes live slicer
 
 ---
 
+## Bonus Challenges (B1–B5 Implemented)
+
+| Bonus | Description | File |
+| :---: | :--- | :--- |
+| **B1** | Weekday 8 PM scheduled `mfapi.in` ETL runner & cron/Task Scheduler config | `scripts/bonus/schedule_etl.py` |
+| **B2** | 4-Page Streamlit web dashboard alternative (`streamlit run dashboard/streamlit_app.py`) | `dashboard/streamlit_app.py` |
+| **B3** | 5-Year Monte Carlo NAV projection (1,000 GBM paths, P10–P90 bands) | `scripts/bonus/monte_carlo_sim.py` |
+| **B4** | Markowitz Efficient Frontier optimization across 5 selected funds | `scripts/bonus/markowitz_optimizer.py` |
+| **B5** | Automated weekly HTML performance & VaR email digest generator | `scripts/bonus/weekly_email_report.py` |
+
+---
+
 ## Disclaimer
 This project combines publicly sourced reference data with modeled NAV observations and synthetic investor transactions as described above. It is for educational and analytical purposes only and does not constitute investment advice.

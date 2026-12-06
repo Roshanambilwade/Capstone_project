@@ -1,0 +1,6 @@
+fund,max_sharpe_weight_pct,min_variance_weight_pct
+HDFC Top 100 (Dir),4.33,0.11
+HDFC Mid-Cap (Dir),1.33,0.11
+SBI Small Cap (Dir),0.0,0.03
+ICICI Bluechip (Dir),6.01,0.22
+ICICI Liquid (Debt),88.33,99.54
