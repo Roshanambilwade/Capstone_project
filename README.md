@@ -102,7 +102,7 @@ python recommender.py --risk Moderate --top 3
 ```bash
 python dashboard/server.py
 ```
-Open `http://127.0.0.1:8505/index.html` in your browser. It includes live slicers (`Fund House`, `Category`, `Plan`, `State`, `Age Group`, `City Tier`), hover tooltips, and click-to-drill-through from the Fund Scorecard table to the 3-Year NAV vs. NIFTY 100 chart.
+Open `http://127.0.0.1:8505/index.html` in your browser. It includes live slicers for fund house/category/plan (Page 2), state/age/city tier (Page 3), and year/category (Page 4), hover tooltips, and click-to-drill-through from the Fund Scorecard table to the 3-Year NAV vs. NIFTY 100 chart.
 
 *(For Power BI Desktop users: see `dashboard/powerbi/POWERBI_BUILD_GUIDE.md` along with `bluestock_theme.json` and `dax_measures.dax`.)*
 
