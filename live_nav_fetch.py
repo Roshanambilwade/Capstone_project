@@ -75,6 +75,7 @@ def fetch_scheme_nav(scheme_code: int, scheme_name: str, output_dir: Path) -> pd
     return df
 
 def main():
+    """Run this module as a command-line entry point."""
     print("=" * 70)
     print("BLUESTOCK FINTECH - LIVE NAV INGESTION (mfapi.in)")
     print("=" * 70)

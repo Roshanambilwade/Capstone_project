@@ -29,6 +29,7 @@ TRADING_DAYS_PER_YEAR = 252
 
 
 def compute_all_metrics():
+    """Calculate return, benchmark, and risk metrics for each scheme."""
     print("=" * 80)
     print("BLUESTOCK FINTECH - DAY 4: FUND PERFORMANCE & RISK ANALYTICS")
     print("=" * 80)

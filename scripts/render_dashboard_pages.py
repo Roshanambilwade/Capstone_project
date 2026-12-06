@@ -41,6 +41,7 @@ TEXT_MUTED = "#64748B"
 
 def add_header(fig, page_num: int, title: str, subtitle: str, slicers: list[str] | None = None):
     # Top banner
+    """Add a branded page header and slicer summary to a figure."""
     banner = patches.Rectangle((0.0, 0.915), 1.0, 0.085, transform=fig.transFigure, facecolor=NAVY, zorder=10)
     fig.add_artist(banner)
     # Amber accent strip
@@ -76,6 +77,7 @@ def add_header(fig, page_num: int, title: str, subtitle: str, slicers: list[str]
 
 
 def draw_kpi_card(ax, title: str, value: str, sub: str, accent: str = BLUE):
+    """Draw a formatted KPI card on a dashboard page."""
     ax.set_facecolor(CARD_BG)
     ax.set_xticks([])
     ax.set_yticks([])
@@ -91,6 +93,7 @@ def draw_kpi_card(ax, title: str, value: str, sub: str, accent: str = BLUE):
 
 
 def render_page1(df_aum, df_sip, df_folios):
+    """Render industry overview metrics and AUM charts."""
     fig = plt.figure(figsize=(16, 9), facecolor=BG)
     add_header(fig, 1, "Industry Overview", "Macro Industry AUM, Retail SIP Momentum & Top 10 AMC Market Share")
 
@@ -147,6 +150,7 @@ def render_page1(df_aum, df_sip, df_folios):
 
 
 def render_page2(df_score, df_nav, df_bench):
+    """Render fund performance and benchmark comparison visuals."""
     fig = plt.figure(figsize=(16, 9), facecolor=BG)
     add_header(fig, 2, "Fund Performance",
                "Risk vs. Return Scatter, Composite Scorecard Ranking & 3Y NAV vs. Benchmark",
@@ -214,6 +218,7 @@ def render_page2(df_score, df_nav, df_bench):
 
 
 def render_page3(df_tx):
+    """Render investor transaction and demographic visuals."""
     fig = plt.figure(figsize=(16, 9), facecolor=BG)
     add_header(fig, 3, "Investor Analytics",
                "Geographic Flows, Transaction Mix, Age-Cohort SIP Ticket Sizes & Monthly Volume",
@@ -275,6 +280,7 @@ def render_page3(df_tx):
 
 
 def render_page4(df_sip, df_cat, df_bench):
+    """Render SIP flow, category, and market trend visuals."""
     fig = plt.figure(figsize=(16, 9), facecolor=BG)
     add_header(fig, 4, "SIP & Market Trends",
                "Monthly SIP Inflows vs. NIFTY 50, FY25 Category Heatmap & Top 5 Categories")
@@ -334,6 +340,7 @@ def render_page4(df_sip, df_cat, df_bench):
 
 
 def main():
+    """Run this module as a command-line entry point."""
     df_aum = pd.read_csv(DATA_DIR / "03_aum_by_fund_house.csv", parse_dates=["date"])
     df_sip = pd.read_csv(DATA_DIR / "04_monthly_sip_inflows.csv")
     df_cat = pd.read_csv(DATA_DIR / "05_category_inflows.csv")

@@ -25,6 +25,7 @@ import nbformat as nbf
 
 
 def run_notebook_cells(nb_path: Path):
+    """Execute notebook cells and persist generated charts and outputs."""
     with open(nb_path, "r", encoding="utf-8") as f:
         nb = nbf.read(f, as_version=4)
 
@@ -44,6 +45,7 @@ def run_notebook_cells(nb_path: Path):
 
         orig_plt_show = plt.show
         def custom_plt_show(*args, **kwargs):
+            """Render Matplotlib figures during notebook execution."""
             fig = plt.gcf()
             buf = io.BytesIO()
             fig.savefig(buf, format="png", bbox_inches="tight", dpi=150)
@@ -55,6 +57,7 @@ def run_notebook_cells(nb_path: Path):
         import plotly.graph_objects as go
         orig_go_show = go.Figure.show
         def custom_go_show(self, *args, **kwargs):
+            """Export a Plotly figure as an image for the report."""
             fig_dict = json.loads(pio.to_json(self))
             captured_figs_plotly.append(fig_dict)
 
@@ -100,6 +103,7 @@ def run_notebook_cells(nb_path: Path):
 
 
 def main():
+    """Run this module as a command-line entry point."""
     root_nb = BASE_DIR / "EDA_Analysis.ipynb"
     sub_nb = BASE_DIR / "notebooks" / "03_eda_analysis.ipynb"
 

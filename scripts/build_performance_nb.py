@@ -22,6 +22,7 @@ import matplotlib.pyplot as plt
 
 
 def create_notebook():
+    """Build the analytics notebook from project data and results."""
     nb = nbf.v4.new_notebook()
     cells = []
 
@@ -179,6 +180,7 @@ def create_notebook():
 
 
 def execute_nb(nb):
+    """Execute a notebook and save its cell outputs."""
     exec_globals = {"__name__": "__main__"}
     exec_count = 1
     for cell in nb["cells"]:
@@ -190,6 +192,7 @@ def execute_nb(nb):
 
         orig_plt_show = plt.show
         def custom_plt_show(*args, **kwargs):
+            """Render Matplotlib figures during notebook execution."""
             fig = plt.gcf()
             buf = io.BytesIO()
             fig.savefig(buf, format="png", bbox_inches="tight", dpi=150)
@@ -201,6 +204,7 @@ def execute_nb(nb):
         import IPython.display as ipydisp
         orig_display = ipydisp.display
         def custom_display(*objs, **kwargs):
+            """Display notebook objects in a plain-text execution environment."""
             for obj in objs:
                 if hasattr(obj, "filename") and obj.filename:
                     with open(obj.filename, "rb") as imgf:
@@ -230,6 +234,7 @@ def execute_nb(nb):
 
 
 def main():
+    """Run this module as a command-line entry point."""
     nb = create_notebook()
     nb = execute_nb(nb)
     root_nb = BASE_DIR / "Performance_Analytics.ipynb"

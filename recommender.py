@@ -43,6 +43,7 @@ def recommend_funds(risk_appetite: str, top_n: int = 3) -> pd.DataFrame:
 
 
 def print_recommendations(risk_appetite: str, top_n: int = 3):
+    """Print ranked fund recommendations for the selected risk appetite."""
     recs = recommend_funds(risk_appetite, top_n=top_n)
     print("=" * 100)
     print(f"BLUESTOCK FUND RECOMMENDER — RISK APPETITE: {risk_appetite.upper()} (Top {top_n} by Sharpe Ratio)")
@@ -53,6 +54,7 @@ def print_recommendations(risk_appetite: str, top_n: int = 3):
 
 
 def main():
+    """Run this module as a command-line entry point."""
     parser = argparse.ArgumentParser(description="Bluestock Mutual Fund Recommender")
     parser.add_argument("--risk", type=str, default="ALL", help="Risk appetite: Low, Moderate, High, or ALL")
     parser.add_argument("--top", type=int, default=3, help="Number of recommendations")

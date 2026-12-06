@@ -28,6 +28,7 @@ TRADING_DAYS_PER_YEAR = 252
 
 
 def run_advanced_analytics():
+    """Compute tail risk, investor cohorts, SIP continuity, and sector HHI."""
     print("=" * 80)
     print("BLUESTOCK FINTECH - DAY 6: ADVANCED ANALYTICS & RISK METRICS")
     print("=" * 80)

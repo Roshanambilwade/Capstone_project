@@ -12,6 +12,7 @@ from pathlib import Path
 from sqlalchemy import create_engine, text
 
 def clean_data_and_load_db():
+    """Clean datasets and load the normalized SQLite schema."""
     print("=" * 80)
     print("BLUESTOCK FINTECH - DAY 2: DATA CLEANING & SQL DATABASE INGESTION")
     print("=" * 80)
@@ -234,7 +235,7 @@ def clean_data_and_load_db():
     df_date["day"] = df_date["date"].dt.day
     df_date["day_name"] = df_date["date"].dt.day_name()
     df_date["month_name"] = df_date["date"].dt.month_name()
-    df_date["is_weekday"] = df_date["date"].dt.dayofweek.apply(lambda x: 1 if x < 5 else 0)
+    df_date["is_weekday"] = df_date["date"].dt.day_of_week.apply(lambda x: 1 if x < 5 else 0)
     df_date["date"] = df_date["date"].dt.strftime("%Y-%m-%d")
     cols_order = ["date_id", "date", "year", "month", "quarter", "day", "day_name", "month_name", "is_weekday"]
     df_date = df_date[cols_order]

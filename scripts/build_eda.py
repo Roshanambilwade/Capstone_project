@@ -9,6 +9,7 @@ import nbformat as nbf
 
 
 def create_eda_notebook():
+    """Construct the exploratory data analysis notebook."""
     nb = nbf.v4.new_notebook()
     cells = []
 
@@ -679,6 +680,7 @@ def create_eda_notebook():
 
 
 def main():
+    """Run this module as a command-line entry point."""
     base_dir = Path(__file__).resolve().parent.parent
     nb = create_eda_notebook()
 

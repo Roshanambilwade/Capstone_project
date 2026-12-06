@@ -17,9 +17,11 @@ DASH_DIR = Path(__file__).resolve().parent
 
 class DashboardHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
+        """Initialize the handler with the dashboard directory as its root."""
         super().__init__(*args, directory=str(DASH_DIR), **kwargs)
 
     def _send_json(self, payload):
+        """Serialize and send a JSON API response."""
         body = json.dumps(payload).encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
@@ -28,6 +30,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        """Route API requests and static dashboard file requests."""
         parsed = urlparse(self.path)
         if parsed.path == "/api/overview":
             df_aum = pd.read_csv(DATA_DIR / "03_aum_by_fund_house.csv")
@@ -97,6 +100,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
 
 
 def main():
+    """Run this module as a command-line entry point."""
     port = 8505
     server = HTTPServer(("127.0.0.1", port), DashboardHandler)
     print(f"Bluestock Interactive Dashboard running at http://127.0.0.1:{port}/index.html")

@@ -10,6 +10,7 @@ import pandas as pd
 import numpy as np
 
 def run_data_ingestion():
+    """Profile the raw datasets and write a data-quality summary."""
     print("=" * 80)
     print("BLUESTOCK FINTECH - DAY 1: DATA INGESTION & QUALITY PROFILING")
     print("=" * 80)
