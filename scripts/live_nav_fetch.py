@@ -81,7 +81,7 @@ def main():
     print("=" * 70)
     
     # Ensure target directories exist
-    base_dir = Path(__file__).resolve().parent
+    base_dir = Path(__file__).resolve().parent.parent
     raw_data_dir = base_dir / "data" / "raw"
     raw_data_dir.mkdir(parents=True, exist_ok=True)
     

@@ -15,7 +15,7 @@ def run_data_ingestion():
     print("BLUESTOCK FINTECH - DAY 1: DATA INGESTION & QUALITY PROFILING")
     print("=" * 80)
     
-    base_dir = Path(__file__).resolve().parent
+    base_dir = Path(__file__).resolve().parent.parent
     raw_data_dir = base_dir / "data" / "raw"
     reports_dir = base_dir / "reports"
     reports_dir.mkdir(parents=True, exist_ok=True)

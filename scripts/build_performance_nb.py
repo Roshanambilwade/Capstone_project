@@ -1,5 +1,5 @@
 """
-build_performance_nb.py - Builds and executes Performance_Analytics.ipynb (and notebooks/04_performance_analytics.ipynb).
+build_performance_nb.py - Builds and executes notebooks/04_performance_analytics.ipynb.
 Author: Bluestock Fintech Capstone Project
 Day 4: Fund Performance Analytics
 """
@@ -237,13 +237,10 @@ def main():
     """Run this module as a command-line entry point."""
     nb = create_notebook()
     nb = execute_nb(nb)
-    root_nb = BASE_DIR / "Performance_Analytics.ipynb"
-    sub_nb = BASE_DIR / "notebooks" / "04_performance_analytics.ipynb"
-    with open(root_nb, "w", encoding="utf-8") as f:
+    notebook_path = BASE_DIR / "notebooks" / "04_performance_analytics.ipynb"
+    with open(notebook_path, "w", encoding="utf-8") as f:
         nbf.write(nb, f)
-    with open(sub_nb, "w", encoding="utf-8") as f:
-        nbf.write(nb, f)
-    print(f"[+] Executed and saved {root_nb.name} and {sub_nb}")
+    print(f"[+] Executed and saved {notebook_path}")
 
 
 if __name__ == "__main__":

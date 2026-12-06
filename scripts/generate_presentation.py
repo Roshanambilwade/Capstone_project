@@ -1,5 +1,5 @@
 """
-generate_presentation.py - Builds the 12-slide Bluestock_MF_Presentation.pptx using python-pptx.
+generate_presentation.py - Builds the 12-slide Presentation.pptx using python-pptx.
 Author: Bluestock Fintech Capstone Project
 Day 7: Final Report + Presentation + Deployment
 """
@@ -250,9 +250,9 @@ def build_presentation():
     p12_sub.font.size = Pt(18)
     p12_sub.font.color.rgb = WHITE
 
-    for out_p in [REPORT_DIR / "Bluestock_MF_Presentation.pptx", BASE_DIR / "Bluestock_MF_Presentation.pptx"]:
-        prs.save(str(out_p))
-        print(f"[+] Saved {out_p} ({out_p.stat().st_size:,} bytes)")
+    out_path = REPORT_DIR / "Presentation.pptx"
+    prs.save(str(out_path))
+    print(f"[+] Saved {out_path} ({out_path.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":

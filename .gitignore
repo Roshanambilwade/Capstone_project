@@ -32,3 +32,4 @@ desktop.ini
 
 # Matplotlib font cache
 .matplotlib_cache/
+tmp/

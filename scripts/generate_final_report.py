@@ -405,19 +405,18 @@ def build_report():
     for l in lims:
         story.append(Paragraph(l, styles["BulletItem"]))
 
-    # Build PDF to both reports/Final_Report.pdf and root Final_Report.pdf
-    for out_path in [REPORT_DIR / "Final_Report.pdf", BASE_DIR / "Final_Report.pdf"]:
-        doc = SimpleDocTemplate(
-            str(out_path),
-            pagesize=A4,
-            leftMargin=1.5 * cm,
-            rightMargin=1.5 * cm,
-            topMargin=1.8 * cm,
-            bottomMargin=1.8 * cm,
-            title="Bluestock Fintech Mutual Fund Analytics Platform - Final Report"
-        )
-        doc.build(list(story), onFirstPage=header_footer, onLaterPages=header_footer)
-        print(f"[+] Generated {out_path} ({out_path.stat().st_size:,} bytes)")
+    out_path = REPORT_DIR / "Final_Report.pdf"
+    doc = SimpleDocTemplate(
+        str(out_path),
+        pagesize=A4,
+        leftMargin=1.5 * cm,
+        rightMargin=1.5 * cm,
+        topMargin=1.8 * cm,
+        bottomMargin=1.8 * cm,
+        title="Bluestock Fintech Mutual Fund Analytics Platform - Final Report"
+    )
+    doc.build(list(story), onFirstPage=header_footer, onLaterPages=header_footer)
+    print(f"[+] Generated {out_path} ({out_path.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":

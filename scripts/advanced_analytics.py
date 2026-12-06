@@ -66,7 +66,6 @@ def run_advanced_analytics():
     ).sort_values("var_95_daily_pct").reset_index(drop=True)
 
     df_var.to_csv(DATA_DIR / "var_cvar_report.csv", index=False)
-    df_var.to_csv(BASE_DIR / "var_cvar_report.csv", index=False)
     print(f"  -> Saved var_cvar_report.csv (40 schemes). Highest 95% VaR: {df_var.iloc[0]['scheme_name']} ({df_var.iloc[0]['var_95_daily_pct']}%)")
 
     # -------------------------------------------------------------------------
@@ -98,9 +97,8 @@ def run_advanced_analytics():
     ax.legend(loc="upper left", ncol=2, frameon=True)
     plt.tight_layout()
     plt.savefig(CHART_DIR / "rolling_sharpe_chart.png", dpi=300, bbox_inches="tight")
-    plt.savefig(BASE_DIR / "rolling_sharpe_chart.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
-    print("  -> Saved rolling_sharpe_chart.png (root & reports/charts/)")
+    print(f"  -> Saved {CHART_DIR / 'rolling_sharpe_chart.png'}")
 
     # -------------------------------------------------------------------------
     # 3. Investor Cohort Analysis (First Transaction Year: 2024 vs 2025)

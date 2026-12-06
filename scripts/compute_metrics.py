@@ -170,8 +170,7 @@ def compute_all_metrics():
     ).sort_values("alpha_ann_pct", ascending=False).reset_index(drop=True)
 
     df_ab.to_csv(DATA_DIR / "alpha_beta.csv", index=False)
-    df_ab.to_csv(BASE_DIR / "alpha_beta.csv", index=False)
-    print(f"  -> Saved alpha_beta.csv (root & data/processed/)")
+    print(f"  -> Saved {DATA_DIR / 'alpha_beta.csv'}")
 
     # -------------------------------------------------------------------------
     # 6. Maximum Drawdown & Worst Drawdown Date Range
@@ -245,8 +244,7 @@ def compute_all_metrics():
     sc["overall_rank"] = sc.index + 1
 
     sc.to_csv(DATA_DIR / "fund_scorecard.csv", index=False)
-    sc.to_csv(BASE_DIR / "fund_scorecard.csv", index=False)
-    print(f"  -> Saved fund_scorecard.csv (root & data/processed/)")
+    print(f"  -> Saved {DATA_DIR / 'fund_scorecard.csv'}")
     print("\nTop 5 Overall Funds by Composite Score:")
     print(sc[["overall_rank", "scheme_name", "cagr_3yr_pct", "sharpe_ratio", "alpha_ann_pct", "expense_ratio_pct", "max_drawdown_pct", "composite_score"]].head(5).to_string(index=False))
 
@@ -330,9 +328,8 @@ def compute_all_metrics():
     )
     plt.tight_layout()
     plt.savefig(CHART_DIR / "benchmark_chart.png", dpi=300, bbox_inches="tight")
-    plt.savefig(BASE_DIR / "benchmark_chart.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
-    print(f"  -> Saved benchmark_chart.png (root & reports/charts/)")
+    print(f"  -> Saved {CHART_DIR / 'benchmark_chart.png'}")
     print("=" * 80)
     print("DAY 4 PERFORMANCE ANALYTICS COMPLETED SUCCESSFULLY!")
     print("=" * 80)

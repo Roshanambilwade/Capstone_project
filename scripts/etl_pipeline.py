@@ -9,8 +9,8 @@ import sys
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
 
-from data_ingestion import run_data_ingestion
-from data_cleaning import clean_data_and_load_db
+from scripts.data_ingestion import run_data_ingestion
+from scripts.data_cleaning import clean_data_and_load_db
 
 
 def main():

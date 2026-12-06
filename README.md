@@ -16,7 +16,7 @@ Bluestock Fintech is democratising investment analytics for retail and instituti
 - **32,778 Investor Transactions** across 5,000 retail investors in 12 Indian states
 - **11-Table SQLite Star Schema** (`dim_fund`, `dim_date` + 9 fact tables)
 - **Quantitative Risk & Scoring:** 1Y/3Y CAGR, Sharpe, Sortino, OLS Alpha/Beta vs NIFTY 100, Tracking Error, Max Drawdown, 0–100 Composite Scorecard, 95% Historical VaR/CVaR, Rolling 90-Day Sharpe, Sector HHI & Risk-Appetite Recommender
-- **Executive Deliverables:** `Final_Report.pdf` (16 pages), `Bluestock_MF_Presentation.pptx` (12 slides), `Dashboard.pdf` (4 pages), and live interactive web dashboard
+- **Executive Deliverables:** `reports/Final_Report.pdf` (16 pages), `reports/Presentation.pptx` (12 slides), `dashboard/Dashboard.pdf` (4 pages), and a live interactive web dashboard
 
 **Data provenance:** Scheme metadata, selected NAV anchors, public AUM/SIP/folio figures, and benchmark series are drawn from the listed public sources. The supplied NAV history also contains modeled observations across the date range, and all 32,778 investor transactions are synthetic. Treat return rankings and investor behavior findings as educational examples, not audited records.
 
@@ -40,6 +40,8 @@ bluestock_mf_capstone/
 │   └── 05_advanced_analytics.ipynb
 ├── scripts/
 │   ├── etl_pipeline.py
+│   ├── data_ingestion.py
+│   ├── data_cleaning.py
 │   ├── live_nav_fetch.py
 │   ├── compute_metrics.py
 │   ├── recommender.py
@@ -83,7 +85,7 @@ python run_pipeline.py --live-nav
 
 ### 3. Run the Risk-Appetite Fund Recommender
 ```bash
-python recommender.py --risk Moderate --top 3
+python scripts/recommender.py --risk Moderate --top 3
 ```
 
 ### 4. Launch the Interactive 4-Page Web Dashboard

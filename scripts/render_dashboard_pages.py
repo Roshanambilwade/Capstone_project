@@ -358,9 +358,7 @@ def main():
     # Combine 4 PNGs into Dashboard.pdf
     imgs = [Image.open(p).convert("RGB") for p in [p1, p2, p3, p4]]
     pdf_dash = DASH_DIR / "Dashboard.pdf"
-    pdf_root = BASE_DIR / "Dashboard.pdf"
     imgs[0].save(pdf_dash, save_all=True, append_images=imgs[1:], resolution=200.0)
-    imgs[0].save(pdf_root, save_all=True, append_images=imgs[1:], resolution=200.0)
 
     print("[+] Generated 4 dashboard page PNGs and Dashboard.pdf successfully!")
     for p in [p1, p2, p3, p4, pdf_dash]:

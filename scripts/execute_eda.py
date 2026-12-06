@@ -1,7 +1,6 @@
 """
-execute_eda.py - Executes EDA_Analysis.ipynb cells directly in Python (no ZMQ hang),
-exports all 16 PNG charts to reports/charts/, and embeds real outputs (PNG + Plotly JSON)
-into EDA_Analysis.ipynb and notebooks/03_eda_analysis.ipynb.
+execute_eda.py - Executes the canonical EDA notebook directly in Python (no ZMQ hang),
+exports all 16 PNG charts to reports/charts/, and embeds real outputs (PNG + Plotly JSON).
 """
 
 import os
@@ -104,19 +103,16 @@ def run_notebook_cells(nb_path: Path):
 
 def main():
     """Run this module as a command-line entry point."""
-    root_nb = BASE_DIR / "EDA_Analysis.ipynb"
-    sub_nb = BASE_DIR / "notebooks" / "03_eda_analysis.ipynb"
+    notebook_path = BASE_DIR / "notebooks" / "03_eda_analysis.ipynb"
 
-    print(f"[*] Executing cells in {root_nb.name}...")
-    executed_nb = run_notebook_cells(root_nb)
+    print(f"[*] Executing cells in {notebook_path.name}...")
+    executed_nb = run_notebook_cells(notebook_path)
 
-    with open(root_nb, "w", encoding="utf-8") as f:
-        nbf.write(executed_nb, f)
-    with open(sub_nb, "w", encoding="utf-8") as f:
+    with open(notebook_path, "w", encoding="utf-8") as f:
         nbf.write(executed_nb, f)
 
     charts = sorted((BASE_DIR / "reports" / "charts").glob("*.png"))
-    print(f"[+] Notebook executed and saved to {root_nb} and {sub_nb}")
+    print(f"[+] Notebook executed and saved to {notebook_path}")
     print(f"[+] Exported {len(charts)} PNG charts in reports/charts/:")
     for c in charts:
         print(f"    - {c.name} ({c.stat().st_size:,} bytes)")

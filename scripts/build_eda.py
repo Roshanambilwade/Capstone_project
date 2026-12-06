@@ -684,16 +684,13 @@ def main():
     base_dir = Path(__file__).resolve().parent.parent
     nb = create_eda_notebook()
 
-    root_nb = base_dir / "EDA_Analysis.ipynb"
     sub_nb = base_dir / "notebooks" / "03_eda_analysis.ipynb"
     sub_nb.parent.mkdir(parents=True, exist_ok=True)
 
-    with open(root_nb, "w", encoding="utf-8") as f:
-        nbf.write(nb, f)
     with open(sub_nb, "w", encoding="utf-8") as f:
         nbf.write(nb, f)
 
-    print(f"[+] Wrote notebook templates to {root_nb} and {sub_nb}")
+    print(f"[+] Wrote notebook template to {sub_nb}")
 
 
 if __name__ == "__main__":

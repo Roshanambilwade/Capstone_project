@@ -1,5 +1,5 @@
 """
-build_advanced_nb.py - Builds and executes Advanced_Analytics.ipynb (and notebooks/05_advanced_analytics.ipynb).
+build_advanced_nb.py - Builds and executes notebooks/05_advanced_analytics.ipynb.
 Author: Bluestock Fintech Capstone Project
 Day 6: Advanced Analytics + Risk Metrics
 """
@@ -106,7 +106,7 @@ def create_notebook():
     cells.append(nbf.v4.new_code_cell(
         "import sys\n"
         "sys.path.insert(0, str(BASE_DIR))\n"
-        "from recommender import print_recommendations\n\n"
+        "from scripts.recommender import print_recommendations\n\n"
         "for appetite in ['Low', 'Moderate', 'High']:\n"
         "    print_recommendations(appetite, top_n=3)"
     ))
@@ -183,13 +183,10 @@ def main():
     """Run this module as a command-line entry point."""
     nb = create_notebook()
     nb = execute_nb(nb)
-    root_nb = BASE_DIR / "Advanced_Analytics.ipynb"
-    sub_nb = BASE_DIR / "notebooks" / "05_advanced_analytics.ipynb"
-    with open(root_nb, "w", encoding="utf-8") as f:
+    notebook_path = BASE_DIR / "notebooks" / "05_advanced_analytics.ipynb"
+    with open(notebook_path, "w", encoding="utf-8") as f:
         nbf.write(nb, f)
-    with open(sub_nb, "w", encoding="utf-8") as f:
-        nbf.write(nb, f)
-    print(f"[+] Executed and saved {root_nb.name} and {sub_nb}")
+    print(f"[+] Executed and saved {notebook_path}")
 
 
 if __name__ == "__main__":

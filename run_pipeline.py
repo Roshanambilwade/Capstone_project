@@ -29,11 +29,11 @@ def main():
     args = parser.parse_args()
 
     if args.live_nav:
-        run_step("Day 1 (Live API): Fetch NAVs from mfapi.in", "live_nav_fetch.py")
+        run_step("Day 1 (Live API): Fetch NAVs from mfapi.in", "scripts/live_nav_fetch.py")
 
     steps = [
-        ("Day 1: Data Ingestion & Quality Validation", "data_ingestion.py"),
-        ("Day 2: Data Cleaning & SQLite Star Schema Load", "data_cleaning.py"),
+        ("Day 1: Data Ingestion & Quality Validation", "scripts/data_ingestion.py"),
+        ("Day 2: Data Cleaning & SQLite Star Schema Load", "scripts/data_cleaning.py"),
         ("Day 3: Build EDA Notebook Template", "scripts/build_eda.py"),
         ("Day 3: Execute EDA Notebook & Export 16 Charts", "scripts/execute_eda.py"),
         ("Day 4: Compute Performance & Risk Metrics", "scripts/compute_metrics.py"),
@@ -42,7 +42,7 @@ def main():
         ("Day 6: Advanced Risk, Cohort & HHI Analytics", "scripts/advanced_analytics.py"),
         ("Day 6: Execute Advanced Analytics Notebook", "scripts/build_advanced_nb.py"),
         ("Day 7: Generate Final_Report.pdf (16 pages)", "scripts/generate_final_report.py"),
-        ("Day 7: Generate Bluestock_MF_Presentation.pptx (12 slides)", "scripts/generate_presentation.py"),
+        ("Day 7: Generate reports/Presentation.pptx (12 slides)", "scripts/generate_presentation.py"),
     ]
 
     for desc, path in steps:

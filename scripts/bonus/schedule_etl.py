@@ -11,8 +11,8 @@ import sys
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(BASE_DIR))
 
-from live_nav_fetch import main as fetch_live_nav
-from data_cleaning import clean_data_and_load_db
+from scripts.live_nav_fetch import main as fetch_live_nav
+from scripts.data_cleaning import clean_data_and_load_db
 
 LOG_PATH = BASE_DIR / "reports" / "etl_schedule.log"
 LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
