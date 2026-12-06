@@ -1,6 +1,6 @@
 """
 server.py - Lightweight local HTTP server for the Bluestock Interactive 4-Page Dashboard.
-Serves dashboard/index.html and JSON data endpoints from bluestock_mf.db / data/processed/.
+Serves dashboard/index.html and JSON data endpoints from data/processed/.
 """
 
 import argparse

@@ -7,7 +7,7 @@ Since Power BI Desktop (`.pbix`) is a Windows GUI application not installed in t
 ## 1. Data Connection & Star Schema Relationships
 
 1. Open **Power BI Desktop** (`Home` &rarr; `Get Data`).
-2. Import all cleaned CSVs from `data/processed/` (or connect to `bluestock_mf.db` via SQLite ODBC):
+2. Import all cleaned CSVs from `data/processed/` (or connect to `data/db/bluestock_mf.db` via SQLite ODBC):
    - `01_fund_master.csv` (`dim_fund`)
    - `dim_date.csv` (`dim_date`)
    - `02_nav_history.csv` (`fact_nav`)

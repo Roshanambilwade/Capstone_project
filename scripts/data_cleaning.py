@@ -21,11 +21,10 @@ def clean_data_and_load_db():
     raw_dir = base_dir / "data" / "raw"
     processed_dir = base_dir / "data" / "processed"
     processed_dir.mkdir(parents=True, exist_ok=True)
-    db_dir = base_dir / "db"
+    db_dir = base_dir / "data" / "db"
     db_dir.mkdir(parents=True, exist_ok=True)
 
-    db_path_root = base_dir / "bluestock_mf.db"
-    db_path_sub = db_dir / "bluestock_mf.db"
+    db_path = db_dir / "bluestock_mf.db"
     schema_path = base_dir / "sql" / "schema.sql"
 
     # -------------------------------------------------------------------------
@@ -253,16 +252,15 @@ def clean_data_and_load_db():
     with open(schema_path, "r", encoding="utf-8") as f:
         schema_sql = f.read()
 
-    for target_db in [db_path_root, db_path_sub]:
-        if target_db.exists():
-            target_db.unlink()
-        print(f"Creating database at: {target_db}")
-        conn = sqlite3.connect(str(target_db))
-        conn.executescript(schema_sql)
-        conn.commit()
-        conn.close()
+    if db_path.exists():
+        db_path.unlink()
+    print(f"Creating database at: {db_path}")
+    conn = sqlite3.connect(str(db_path))
+    conn.executescript(schema_sql)
+    conn.commit()
+    conn.close()
 
-    engine = create_engine(f"sqlite:///{db_path_root}")
+    engine = create_engine(f"sqlite:///{db_path}")
 
     # -------------------------------------------------------------------------
     # 13. Ingest DataFrames into SQLite Tables via SQLAlchemy
@@ -330,10 +328,6 @@ def clean_data_and_load_db():
     cols_bench = ["date", "index_name", "close_value"]
     df_bench[cols_bench].to_sql("fact_benchmark", engine, if_exists="append", index=False, chunksize=5000)
     print(f"  [+] Loaded fact_benchmark: {len(df_bench):,} rows")
-
-    # Copy database file to db/bluestock_mf.db as well
-    import shutil
-    shutil.copy2(db_path_root, db_path_sub)
 
     # -------------------------------------------------------------------------
     # 14. Verification of SQLite Table Counts vs Cleaned CSVs

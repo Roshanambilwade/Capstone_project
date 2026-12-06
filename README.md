@@ -3,12 +3,12 @@
 An end-to-end Data Engineering, ETL Pipeline, Quantitative Risk Analytics & Interactive BI Dashboard for the Indian Mutual Fund Industry.
 
 **Repository:** [https://github.com/Roshanambilwade/Capstone_project](https://github.com/Roshanambilwade/Capstone_project)
-**Release:** `v1.0`
+**Release:** `v1.0.2`
 
 ---
 
 ## Project Overview
-Bluestock Fintech is democratising investment analytics for retail and institutional investors in India. This platform ingests publicly available mutual fund data published by **AMFI India**, **NSE/BSE**, and **`mfapi.in`**, validates and loads it into a normalized **SQLite Star Schema (`bluestock_mf.db`)**, computes institutional-grade risk-adjusted metrics, and delivers insights through interactive Jupyter notebooks, a 4-page BI dashboard, a 16-page PDF report, and a 12-slide presentation.
+Bluestock Fintech is democratising investment analytics for retail and institutional investors in India. This platform ingests publicly available mutual fund data published by **AMFI India**, **NSE/BSE**, and **`mfapi.in`**, validates and loads it into a normalized **SQLite Star Schema (`data/db/bluestock_mf.db`)**, computes institutional-grade risk-adjusted metrics, and delivers insights through interactive Jupyter notebooks, a 4-page web dashboard, a 16-page PDF report, and a 12-slide presentation.
 
 ### Key Highlights
 - **40 Real Mutual Fund Schemes** across 10 leading AMCs (34 Equity, 6 Debt)
@@ -24,53 +24,41 @@ Bluestock Fintech is democratising investment analytics for retail and instituti
 
 ## Folder Structure
 
+The repository follows the requested capstone layout. SQLite database files are excluded from Git; run the ETL to create `data/db/bluestock_mf.db` locally.
+
 ```
-Cap_st/
+bluestock_mf_capstone/
 ├── data/
-│   ├── raw/                        # 10 provided CSVs + 6 live mfapi.in NAV CSVs
-│   └── processed/                  # Cleaned CSVs, dim_date, scorecard, VaR, HHI, cohorts
-├── db/
-│   └── bluestock_mf.db             # Local SQLite Star Schema (excluded from Git)
-├── sql/
-│   ├── schema.sql                  # Star Schema DDL (2 dimensions, 9 fact tables, indexes)
-│   └── queries.sql                 # 10 verified analytical SQL queries
+│   ├── raw/                         # Original downloaded source files
+│   ├── processed/                   # Cleaned and derived CSV files
+│   └── db/                           # Local SQLite database (ignored by Git)
 ├── notebooks/
 │   ├── 01_data_ingestion.ipynb
 │   ├── 02_data_cleaning.ipynb
 │   ├── 03_eda_analysis.ipynb
 │   ├── 04_performance_analytics.ipynb
 │   └── 05_advanced_analytics.ipynb
-├── scripts/                        # Modular pipeline scripts
-│   ├── data_ingestion.py
+├── scripts/
+│   ├── etl_pipeline.py
 │   ├── live_nav_fetch.py
-│   ├── data_cleaning.py
-│   ├── build_eda.py / execute_eda.py
-│   ├── compute_metrics.py / build_performance_nb.py
-│   ├── render_dashboard_pages.py
-│   ├── advanced_analytics.py / build_advanced_nb.py
+│   ├── compute_metrics.py
 │   ├── recommender.py
-│   ├── generate_final_report.py
-│   └── generate_presentation.py
+│   └── ...                           # Supporting analysis and report builders
+├── sql/
+│   ├── schema.sql
+│   └── queries.sql
 ├── dashboard/
-│   ├── index.html & server.py      # Interactive 4-page dashboard; Plotly.js is bundled locally
-│   ├── page1_industry_overview.png # Exported dashboard pages 1–4
-│   ├── page2_fund_performance.png
-│   ├── page3_investor_analytics.png
-│   ├── page4_sip_market_trends.png
-│   ├── Dashboard.pdf               # Combined 4-page dashboard PDF
-│   └── powerbi/                    # Power BI JSON theme, DAX measures & build guide
+│   ├── index.html, server.py        # Interactive 4-page browser dashboard
+│   ├── streamlit_app.py             # Streamlit dashboard alternative
+│   └── powerbi/                     # Theme, measures, and PBIX build guide
 ├── reports/
-│   ├── charts/                     # 19+ high-resolution PNG charts + dashboard pages
-│   ├── EDA_Findings.md
-│   ├── data_quality_summary.md
-│   ├── Final_Report.pdf            # 16-page executive report
-│   └── Bluestock_MF_Presentation.pptx
-├── run_pipeline.py                 # Master script to run the entire ETL & analytics pipeline
-├── recommender.py                  # Risk-appetite fund recommender CLI/module
-├── data_dictionary.md              # Full column-level schema documentation
-├── requirements.txt                # Python dependencies
+│   ├── Final_Report.pdf
+│   └── Presentation.pptx
+├── run_pipeline.py                  # Master pipeline runner
 └── README.md
 ```
+
+**Power BI file status:** `dashboard/bluestock_mf.pbix` is not included. The repository currently provides the interactive browser dashboard, a Streamlit app, and Power BI build assets; the PBIX-specific rubric item still needs that file.
 
 ---
 

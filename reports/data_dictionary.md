@@ -2,7 +2,7 @@
 # Data Dictionary & Schema Documentation
 
 **Version:** 1.0  
-**Database File:** `bluestock_mf.db` (SQLite 3)  
+**Database File:** `data/db/bluestock_mf.db` (SQLite 3)
 **Schema Architecture:** Star Schema (2 Dimension Tables, 9 Fact Tables)  
 **Last Updated:** Day 2 Milestone  
 
