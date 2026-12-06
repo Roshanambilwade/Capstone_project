@@ -52,7 +52,7 @@ Cap_st/
 │   ├── generate_final_report.py
 │   └── generate_presentation.py
 ├── dashboard/
-│   ├── index.html & server.py      # Interactive 4-page Plotly web dashboard
+│   ├── index.html & server.py      # Interactive 4-page dashboard; Plotly.js is bundled locally
 │   ├── page1_industry_overview.png # Exported dashboard pages 1–4
 │   ├── page2_fund_performance.png
 │   ├── page3_investor_analytics.png
