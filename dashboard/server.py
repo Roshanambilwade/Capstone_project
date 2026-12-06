@@ -3,7 +3,9 @@ server.py - Lightweight local HTTP server for the Bluestock Interactive 4-Page D
 Serves dashboard/index.html and JSON data endpoints from bluestock_mf.db / data/processed/.
 """
 
+import argparse
 import json
+import math
 import sqlite3
 from http.server import SimpleHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -16,13 +18,32 @@ DASH_DIR = Path(__file__).resolve().parent
 
 
 class DashboardHandler(SimpleHTTPRequestHandler):
+    server_version = "BluestockDashboard/1.0"
+
     def __init__(self, *args, **kwargs):
         """Initialize the handler with the dashboard directory as its root."""
         super().__init__(*args, directory=str(DASH_DIR), **kwargs)
 
     def _send_json(self, payload):
         """Serialize and send a JSON API response."""
-        body = json.dumps(payload).encode("utf-8")
+        def normalize(value):
+            """Convert nested values to strict JSON-safe Python values."""
+            if isinstance(value, dict):
+                return {key: normalize(item) for key, item in value.items()}
+            if isinstance(value, (list, tuple)):
+                return [normalize(item) for item in value]
+            if hasattr(value, "item"):
+                value = value.item()
+            if isinstance(value, float) and not math.isfinite(value):
+                return None
+            try:
+                if pd.isna(value):
+                    return None
+            except (TypeError, ValueError):
+                pass
+            return value
+
+        body = json.dumps(normalize(payload), allow_nan=False).encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
@@ -90,6 +111,8 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             n50["month"] = n50["date"].str.slice(0, 7)
             n50_m = n50.groupby("month", as_index=False)["close_value"].mean()
             dual = df_sip.merge(n50_m, on="month", how="inner")
+            # Early year-over-year values are undefined; keep them as JSON nulls.
+            dual = dual.astype(object).where(pd.notna(dual), None)
             self._send_json({
                 "dual": dual.to_dict(orient="records"),
                 "category_inflows": df_cat.to_dict(orient="records"),
@@ -101,9 +124,11 @@ class DashboardHandler(SimpleHTTPRequestHandler):
 
 def main():
     """Run this module as a command-line entry point."""
-    port = 8505
+    parser = argparse.ArgumentParser(description="Run the Bluestock mutual fund dashboard server.")
+    parser.add_argument("--port", type=int, default=8505, help="Local HTTP port (default: 8505).")
+    port = parser.parse_args().port
     server = HTTPServer(("127.0.0.1", port), DashboardHandler)
-    print(f"Bluestock Interactive Dashboard running at http://127.0.0.1:{port}/index.html")
+    print(f"Bluestock Interactive Dashboard running at http://127.0.0.1:{port}/index.html", flush=True)
     server.serve_forever()
 
 

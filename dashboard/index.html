@@ -137,6 +137,7 @@
       <div class="slicer-item"><label for="p4_year">SIP / Market year:</label><select id="p4_year" onchange="renderPage4()"><option value="ALL">All years</option></select></div>
       <div class="slicer-item"><label for="p4_category">Inflows category:</label><select id="p4_category" onchange="renderPage4()"><option value="ALL">All categories</option></select></div>
     </div>
+    <div id="dashboard_error" role="alert" aria-live="polite" hidden style="background:#FEF2F2;color:#991B1B;border:1px solid #FCA5A5;border-radius:8px;padding:12px 16px;margin-bottom:16px;"></div>
     <div class="grid-2">
       <div class="card"><h3>Dual-Axis: Monthly SIP Inflow (Bar) + NIFTY 50 (Line)</h3><div id="p4_dual" style="height:350px;"></div></div>
       <div class="card"><h3>Top 5 Categories by FY25 Net Inflow (₹ Cr)</h3><div id="p4_top5" style="height:350px;"></div></div>
@@ -145,7 +146,7 @@
   </div>
 
   <script>
-    let fundsData = [], txData = [], trendsData = null;
+    let fundsData = [], txData = [], trendsData = null, trendsLoadPromise = null;
     function showPage(num, btn) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -153,9 +154,49 @@
       btn.classList.add('active');
       requestAnimationFrame(() => {
         const page = document.getElementById('page' + num);
-        if (num === 4 && trendsData) renderPage4();
+        if (num === 4) {
+          ensurePage4Data().then(renderPage4).catch(showDashboardError);
+          return;
+        }
         page.querySelectorAll('.js-plotly-plot').forEach(plot => Plotly.Plots.resize(plot));
       });
+    }
+
+    function showDashboardError(error) {
+      const banner = document.getElementById('dashboard_error');
+      if (banner) {
+        const message = error && error.message ? error.message : String(error || 'Unknown chart error');
+        banner.textContent = `Dashboard charts could not load: ${message}`;
+        banner.hidden = false;
+      }
+      console.error('Dashboard chart error:', error);
+    }
+
+    async function parseApiJson(response) {
+      if (!response.ok) throw new Error(`Dashboard data request failed (${response.status})`);
+      const text = await response.text();
+      // Older server processes may still emit Python's non-standard NaN token.
+      return JSON.parse(text.replace(/(:\s*)(?:-Infinity|Infinity|NaN)(?=\s*[,}])/g, '$1null'));
+    }
+
+    function ensurePage4Data() {
+      if (trendsData) return Promise.resolve(trendsData);
+      if (!trendsLoadPromise) {
+        trendsLoadPromise = fetch('/api/trends').then(parseApiJson)
+          .then(data => {
+            if (!Array.isArray(data.dual) || !Array.isArray(data.category_inflows) || !data.dual.length || !data.category_inflows.length) {
+              throw new Error('Trend data is empty or has an unexpected format');
+            }
+            trendsData = data;
+            const banner = document.getElementById('dashboard_error');
+            banner.hidden = true;
+            banner.textContent = '';
+            [...new Set(data.dual.map(r => r.month.slice(0, 4)))].sort().forEach(v => document.getElementById('p4_year').add(new Option(v, v)));
+            [...new Set(data.category_inflows.map(r => r.category))].sort().forEach(v => document.getElementById('p4_category').add(new Option(v, v)));
+            return data;
+          });
+      }
+      return trendsLoadPromise;
     }
 
     async function init() {
@@ -191,9 +232,6 @@
       ['18-25','26-35','36-45','46-55','56+'].forEach(v => document.getElementById('s_age').add(new Option(v, v)));
       renderPage3();
 
-      trendsData = await (await fetch('/api/trends')).json();
-      [...new Set(trendsData.dual.map(r => r.month.slice(0, 4)))].sort().forEach(v => document.getElementById('p4_year').add(new Option(v, v)));
-      [...new Set(trendsData.category_inflows.map(r => r.category))].sort().forEach(v => document.getElementById('p4_category').add(new Option(v, v)));
       if (document.getElementById('page4').classList.contains('active')) renderPage4();
     }
 
@@ -203,32 +241,42 @@
       return Plotly.newPlot(element, data, layout);
     }
 
-    function renderPage4() {
+    async function renderPage4() {
       if (!trendsData) return;
       const year = document.getElementById('p4_year').value;
       const category = document.getElementById('p4_category').value;
       const dual = trendsData.dual.filter(r => year === 'ALL' || r.month.startsWith(year));
       const categoryRows = trendsData.category_inflows.filter(r => category === 'ALL' || r.category === category);
 
-      updatePlot('p4_dual', [
-        {x: dual.map(r=>r.month), y: dual.map(r=>r.sip_inflow_crore), type:'bar', name:'SIP Inflow (₹ Cr)', marker:{color:'#1B4F72'}},
-        {x: dual.map(r=>r.month), y: dual.map(r=>r.close_value), type:'scatter', mode:'lines', name:'NIFTY 50', yaxis:'y2', line:{color:'#F59E0B', width:3}}
-      ], {margin:{t:20,b:40,l:55,r:55}, yaxis:{title:'SIP (₹ Cr)'}, yaxis2:{title:'NIFTY 50', overlaying:'y', side:'right'}, legend:{orientation:'h', y:1.1}});
+      try {
+        const plots = [
+          updatePlot('p4_dual', [
+            {x: dual.map(r=>r.month), y: dual.map(r=>r.sip_inflow_crore), type:'bar', name:'SIP Inflow (₹ Cr)', marker:{color:'#1B4F72'}},
+            {x: dual.map(r=>r.month), y: dual.map(r=>r.close_value), type:'scatter', mode:'lines', name:'NIFTY 50', yaxis:'y2', line:{color:'#F59E0B', width:3}}
+          ], {margin:{t:20,b:40,l:55,r:55}, yaxis:{title:'SIP (₹ Cr)'}, yaxis2:{title:'NIFTY 50', overlaying:'y', side:'right'}, legend:{orientation:'h', y:1.1}})
+        ];
 
-      const totals = {};
-      categoryRows.forEach(r => totals[r.category] = (totals[r.category] || 0) + r.net_inflow_crore);
-      const top5 = Object.entries(totals).sort((a,b)=>a[1]-b[1]).slice(-5);
-      updatePlot('p4_top5', [{
-        y: top5.map(d=>d[0]), x: top5.map(d=>d[1]), type:'bar', orientation:'h', marker:{color:'#117864'}
-      }], {margin:{t:20,b:40,l:130,r:20}, xaxis:{title:'Net Inflow (₹ Cr)'}});
+        const totals = {};
+        categoryRows.forEach(r => totals[r.category] = (totals[r.category] || 0) + r.net_inflow_crore);
+        const top5 = Object.entries(totals).sort((a,b)=>a[1]-b[1]).slice(-5);
+        plots.push(updatePlot('p4_top5', [{
+          y: top5.map(d=>d[0]), x: top5.map(d=>d[1]), type:'bar', orientation:'h', marker:{color:'#117864'}
+        }], {margin:{t:20,b:40,l:130,r:20}, xaxis:{title:'Net Inflow (₹ Cr)'}}));
 
-      const months = [...new Set(categoryRows.map(r=>r.month))].sort();
-      const categories = [...new Set(categoryRows.map(r=>r.category))].sort();
-      const z = categories.map(c => months.map(m => {
-        const row = categoryRows.find(r=>r.category===c && r.month===m);
-        return row ? row.net_inflow_crore : 0;
-      }));
-      updatePlot('p4_heat', [{x:months, y:categories, z, type:'heatmap', colorscale:'YlGnBu'}], {margin:{t:20,b:40,l:140,r:20}});
+        const months = [...new Set(categoryRows.map(r=>r.month))].sort();
+        const categories = [...new Set(categoryRows.map(r=>r.category))].sort();
+        const z = categories.map(c => months.map(m => {
+          const row = categoryRows.find(r=>r.category===c && r.month===m);
+          return row ? row.net_inflow_crore : 0;
+        }));
+        plots.push(updatePlot('p4_heat', [{x:months, y:categories, z, type:'heatmap', colorscale:'YlGnBu'}], {margin:{t:20,b:40,l:140,r:20}}));
+
+        await Promise.all(plots);
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        document.querySelectorAll('#page4 .js-plotly-plot').forEach(plot => Plotly.Plots.resize(plot));
+      } catch (error) {
+        showDashboardError(error);
+      }
     }
 
     function renderPage2() {
@@ -293,7 +341,10 @@
       Plotly.newPlot('p3_vol', [{x:ms, y:ms.map(m=>mMap[m]), type:'scatter', mode:'lines+markers', line:{color:'#0A2540'}}], {margin:{t:15,b:35,l:45,r:20}});
     }
 
-    init();
+    init().catch(showDashboardError);
+    ensurePage4Data().then(() => {
+      if (document.getElementById('page4').classList.contains('active')) renderPage4();
+    }).catch(showDashboardError);
   </script>
 </body>
 </html>
