@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bluestock Fintech | Mutual Fund Analytics Dashboard</title>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <style>
+    :root {
+      --navy: #0A2540;
+      --blue: #1B4F72;
+      --amber: #F59E0B;
+      --teal: #117864;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --muted: #64748B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: #0F172A; }
+    header {
+      background: var(--navy); color: white; padding: 14px 28px;
+      border-bottom: 4px solid var(--amber);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 8px; background: var(--amber);
+      color: var(--navy); font-weight: 800; font-size: 22px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .nav-tabs { display: flex; gap: 8px; background: #E2E8F0; padding: 8px 28px; }
+    .tab-btn {
+      border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer;
+      font-weight: 600; background: transparent; color: var(--navy);
+    }
+    .tab-btn.active { background: var(--navy); color: white; }
+    .page { display: none; padding: 20px 28px; }
+    .page.active { display: block; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--blue);
+      border-radius: 8px; padding: 16px;
+    }
+    .kpi-title { font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi-val { font-size: 28px; font-weight: 800; color: var(--navy); margin: 6px 0; }
+    .kpi-sub { font-size: 12px; color: var(--teal); font-weight: 600; }
+    .slicers {
+      display: flex; gap: 14px; flex-wrap: wrap; background: var(--card);
+      padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .slicer-item label { font-size: 12px; font-weight: 700; color: var(--muted); margin-right: 6px; }
+    .slicer-item select { padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px;
+    }
+    .card h3 { font-size: 14px; color: var(--navy); margin-bottom: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { background: var(--navy); color: white; padding: 8px; text-align: left; }
+    td { padding: 7px 8px; border-bottom: 1px solid var(--border); }
+    tr.clickable:hover { background: #FEF3C7; cursor: pointer; }
+    .table-wrap { max-height: 350px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">B</div>
+      <div>
+        <div style="font-size:17px;font-weight:800;">BLUESTOCK FINTECH — MUTUAL FUND ANALYTICS</div>
+        <div style="font-size:12px;color:#CBD5E1;">Interactive 4-Page BI Dashboard • Powered by SQLite Star Schema</div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:#94A3B8;">Data Anchor: Dec 2025 / May 2026</div>
+  </header>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="showPage(1, this)">Page 1: Industry Overview</button>
+    <button class="tab-btn" onclick="showPage(2, this)">Page 2: Fund Performance</button>
+    <button class="tab-btn" onclick="showPage(3, this)">Page 3: Investor Analytics</button>
+    <button class="tab-btn" onclick="showPage(4, this)">Page 4: SIP & Market Trends</button>
+  </div>
+
+  <!-- PAGE 1 -->
+  <div id="page1" class="page active">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-title">Total Industry AUM</div><div class="kpi-val" id="k_aum">₹81.00 L Cr</div><div class="kpi-sub">AMFI Dec 2025</div></div>
+      <div class="kpi-card" style="border-left-color:var(--teal)"><div class="kpi-title">Monthly SIP Inflows</div><div class="kpi-val" id="k_sip">₹31,002 Cr</div><div class="kpi-sub">All-Time High</div></div>
+      <div class="kpi-card"><div class="kpi-title">Total Investor Folios</div><div class="kpi-val" id="k_fol">26.12 Cr</div><div class="kpi-sub">+97% vs Jan 2022</div></div>
+      <div class="kpi-card" style="border-left-color:var(--amber)"><div class="kpi-title">Active Schemes</div><div class="kpi-val" id="k_sch">1,908</div><div class="kpi-sub">40 Core Tracked</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card"><h3>Top-10 AMC Combined AUM Trend (2022–2025)</h3><div id="p1_aum_line" style="height:380px;"></div></div>
+      <div class="card"><h3>AUM by Fund House (Dec 2025)</h3><div id="p1_amc_bar" style="height:380px;"></div></div>
+    </div>
+  </div>
+
+  <!-- PAGE 2 -->
+  <div id="page2" class="page">
+    <div class="slicers">
+      <div class="slicer-item"><label>Fund House:</label><select id="s_fh" onchange="renderPage2()"><option value="ALL">All</option></select></div>
+      <div class="slicer-item"><label>Category:</label><select id="s_cat" onchange="renderPage2()"><option value="ALL">All</option></select></div>
+      <div class="slicer-item"><label>Plan:</label><select id="s_plan" onchange="renderPage2()"><option value="ALL">All</option></select></div>
+      <div style="margin-left:auto;font-size:12px;color:var(--muted);align-self:center;">Click any row in the Scorecard Table to drill-through into its 3Y NAV vs NIFTY 100 chart</div>
+    </div>
+    <div class="grid-2">
+      <div class="card"><h3>Return (3Y CAGR %) vs Risk (Std Dev %) — Bubble = AUM</h3><div id="p2_scatter" style="height:360px;"></div></div>
+      <div class="card">
+        <h3>Sortable Fund Scorecard (Click Row to Drill-Through)</h3>
+        <div class="table-wrap">
+          <table id="p2_table"><thead><tr><th>Rank</th><th>Scheme</th><th>3Y%</th><th>Sharpe</th><th>Alpha%</th><th>Score</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </div>
+    <div class="card"><h3 id="p2_nav_title">3-Year NAV vs NIFTY 100 Benchmark (Indexed = 100)</h3><div id="p2_nav_line" style="height:320px;"></div></div>
+  </div>
+
+  <!-- PAGE 3 -->
+  <div id="page3" class="page">
+    <div class="slicers">
+      <div class="slicer-item"><label>State:</label><select id="s_state" onchange="renderPage3()"><option value="ALL">All</option></select></div>
+      <div class="slicer-item"><label>Age Group:</label><select id="s_age" onchange="renderPage3()"><option value="ALL">All</option></select></div>
+      <div class="slicer-item"><label>City Tier:</label><select id="s_tier" onchange="renderPage3()"><option value="ALL">All</option><option value="T30">T30</option><option value="B30">B30</option></select></div>
+    </div>
+    <div class="grid-2">
+      <div class="card"><h3>Transaction Amount by State (₹ Cr)</h3><div id="p3_state" style="height:320px;"></div></div>
+      <div class="card"><h3>SIP / Lumpsum / Redemption Split</h3><div id="p3_donut" style="height:320px;"></div></div>
+      <div class="card"><h3>Age Group vs Avg SIP Amount (INR)</h3><div id="p3_age" style="height:320px;"></div></div>
+      <div class="card"><h3>Monthly Transaction Volume</h3><div id="p3_vol" style="height:320px;"></div></div>
+    </div>
+  </div>
+
+  <!-- PAGE 4 -->
+  <div id="page4" class="page">
+    <div class="grid-2">
+      <div class="card"><h3>Dual-Axis: Monthly SIP Inflow (Bar) + NIFTY 50 (Line)</h3><div id="p4_dual" style="height:350px;"></div></div>
+      <div class="card"><h3>Top 5 Categories by FY25 Net Inflow (₹ Cr)</h3><div id="p4_top5" style="height:350px;"></div></div>
+    </div>
+    <div class="card"><h3>FY 2024–25 Category Net Inflows Heatmap (₹ Cr)</h3><div id="p4_heat" style="height:400px;"></div></div>
+  </div>
+
+  <script>
+    let fundsData = [], txData = [];
+    function showPage(num, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('page' + num).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    async function init() {
+      const ov = await (await fetch('/api/overview')).json();
+      document.getElementById('k_aum').innerText = ov.kpis.total_aum;
+      document.getElementById('k_sip').innerText = ov.kpis.sip_inflow;
+      document.getElementById('k_fol').innerText = ov.kpis.folios;
+      document.getElementById('k_sch').innerText = ov.kpis.schemes;
+
+      Plotly.newPlot('p1_aum_line', [{
+        x: ov.aum_trend.map(r => r.date), y: ov.aum_trend.map(r => r.aum_lakh_crore),
+        type: 'scatter', mode: 'lines+markers', fill: 'tozeroy', line: {color: '#0A2540', width: 3}
+      }], {margin:{t:20,b:40,l:50,r:20}, yaxis:{title:'₹ Lakh Crore'}});
+
+      const amc = ov.amc_latest.slice().reverse();
+      Plotly.newPlot('p1_amc_bar', [{
+        y: amc.map(r => r.fund_house), x: amc.map(r => r.aum_lakh_crore),
+        type: 'bar', orientation: 'h',
+        marker: {color: amc.map(r => r.fund_house.includes('SBI') ? '#F59E0B' : '#1B4F72')}
+      }], {margin:{t:20,b:40,l:155,r:20}, xaxis:{title:'₹ Lakh Crore'}});
+
+      const perf = await (await fetch('/api/performance')).json();
+      fundsData = perf.funds;
+      [...new Set(fundsData.map(f => f.fund_house))].sort().forEach(v => document.getElementById('s_fh').add(new Option(v, v)));
+      [...new Set(fundsData.map(f => f.category))].sort().forEach(v => document.getElementById('s_cat').add(new Option(v, v)));
+      [...new Set(fundsData.map(f => f.plan))].sort().forEach(v => document.getElementById('s_plan').add(new Option(v, v)));
+      renderPage2();
+      if (fundsData.length) loadNavDetail(fundsData[0].amfi_code, fundsData[0].scheme_name);
+
+      const inv = await (await fetch('/api/investors')).json();
+      txData = inv.transactions;
+      [...new Set(txData.map(t => t.state))].sort().forEach(v => document.getElementById('s_state').add(new Option(v, v)));
+      ['18-25','26-35','36-45','46-55','56+'].forEach(v => document.getElementById('s_age').add(new Option(v, v)));
+      renderPage3();
+
+      const tr = await (await fetch('/api/trends')).json();
+      Plotly.newPlot('p4_dual', [
+        {x: tr.dual.map(r=>r.month), y: tr.dual.map(r=>r.sip_inflow_crore), type:'bar', name:'SIP Inflow (₹ Cr)', marker:{color:'#1B4F72'}},
+        {x: tr.dual.map(r=>r.month), y: tr.dual.map(r=>r.close_value), type:'scatter', mode:'lines', name:'NIFTY 50', yaxis:'y2', line:{color:'#F59E0B', width:3}}
+      ], {margin:{t:20,b:40,l:55,r:55}, yaxis:{title:'SIP (₹ Cr)'}, yaxis2:{title:'NIFTY 50', overlaying:'y', side:'right'}, legend:{orientation:'h', y:1.1}});
+
+      const catTotals = {};
+      tr.category_inflows.forEach(r => catTotals[r.category] = (catTotals[r.category]||0) + r.net_inflow_crore);
+      const top5 = Object.entries(catTotals).sort((a,b)=>a[1]-b[1]).slice(-5);
+      Plotly.newPlot('p4_top5', [{
+        y: top5.map(d=>d[0]), x: top5.map(d=>d[1]), type:'bar', orientation:'h', marker:{color:'#117864'}
+      }], {margin:{t:20,b:40,l:130,r:20}, xaxis:{title:'Net Inflow (₹ Cr)'}});
+
+      const months = [...new Set(tr.category_inflows.map(r=>r.month))].sort();
+      const cats = Object.entries(catTotals).sort((a,b)=>a[1]-b[1]).map(d=>d[0]);
+      const z = cats.map(c => months.map(m => {
+        const found = tr.category_inflows.find(r=>r.category===c && r.month===m);
+        return found ? found.net_inflow_crore : 0;
+      }));
+      Plotly.newPlot('p4_heat', [{x:months, y:cats, z:z, type:'heatmap', colorscale:'YlGnBu'}], {margin:{t:20,b:40,l:140,r:20}});
+    }
+
+    function renderPage2() {
+      const fh = document.getElementById('s_fh').value;
+      const cat = document.getElementById('s_cat').value;
+      const plan = document.getElementById('s_plan').value;
+      const filt = fundsData.filter(f => (fh==='ALL'||f.fund_house===fh) && (cat==='ALL'||f.category===cat) && (plan==='ALL'||f.plan===plan));
+
+      Plotly.newPlot('p2_scatter', [{
+        x: filt.map(f=>f.cagr_3yr_pct), y: filt.map(f=>f.std_dev_ann_pct),
+        text: filt.map(f=>`${f.scheme_name}<br>Score: ${f.composite_score}`),
+        mode: 'markers', type: 'scatter',
+        marker: {size: filt.map(f=>Math.max(10, Math.sqrt(f.aum_crore)/6)), color: filt.map(f=>f.category==='Equity' ? '#1B4F72' : '#117864'), opacity:0.8}
+      }], {margin:{t:20,b:40,l:50,r:20}, xaxis:{title:'3Y CAGR (%)'}, yaxis:{title:'Std Dev (%)'}});
+
+      const tbody = document.querySelector('#p2_table tbody');
+      tbody.innerHTML = '';
+      filt.forEach(f => {
+        const tr = document.createElement('tr');
+        tr.className = 'clickable';
+        tr.onclick = () => loadNavDetail(f.amfi_code, f.scheme_name);
+        tr.innerHTML = `<td>${f.overall_rank}</td><td>${f.scheme_name}</td><td>${f.cagr_3yr_pct}%</td><td>${f.sharpe_ratio}</td><td>${f.alpha_ann_pct}%</td><td><b>${f.composite_score}</b></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function loadNavDetail(code, name) {
+      document.getElementById('p2_nav_title').innerText = `3-Year NAV vs NIFTY 100: ${name} (Indexed = 100)`;
+      const d = await (await fetch('/api/nav_detail?amfi_code=' + code)).json();
+      Plotly.newPlot('p2_nav_line', [
+        {x: d.dates, y: d.fund_indexed, name: name, type:'scatter', mode:'lines', line:{color:'#0A2540', width:2.5}},
+        {x: d.dates, y: d.bench_indexed, name: 'NIFTY 100', type:'scatter', mode:'lines', line:{color:'#C0392B', width:2, dash:'dash'}}
+      ], {margin:{t:20,b:35,l:45,r:20}, yaxis:{title:'Indexed = 100'}});
+    }
+
+    function renderPage3() {
+      const st = document.getElementById('s_state').value;
+      const age = document.getElementById('s_age').value;
+      const tier = document.getElementById('s_tier').value;
+      const filt = txData.filter(t => (st==='ALL'||t.state===st) && (age==='ALL'||t.age_group===age) && (tier==='ALL'||t.city_tier===tier));
+
+      const stMap = {};
+      filt.forEach(t => stMap[t.state] = (stMap[t.state]||0) + t.amount_inr/1e7);
+      const stArr = Object.entries(stMap).sort((a,b)=>a[1]-b[1]);
+      Plotly.newPlot('p3_state', [{y:stArr.map(d=>d[0]), x:stArr.map(d=>d[1]), type:'bar', orientation:'h', marker:{color:'#1B4F72'}}], {margin:{t:15,b:35,l:115,r:20}});
+
+      const tMap = {};
+      filt.forEach(t => tMap[t.transaction_type] = (tMap[t.transaction_type]||0)+1);
+      Plotly.newPlot('p3_donut', [{labels:Object.keys(tMap), values:Object.values(tMap), type:'pie', hole:0.5, marker:{colors:['#117864','#0A2540','#F59E0B']}}], {margin:{t:15,b:20,l:20,r:20}});
+
+      const ageMap = {};
+      filt.filter(t=>t.transaction_type==='SIP').forEach(t => {
+        if(!ageMap[t.age_group]) ageMap[t.age_group] = [0,0];
+        ageMap[t.age_group][0] += t.amount_inr; ageMap[t.age_group][1] += 1;
+      });
+      const ages = ['18-25','26-35','36-45','46-55','56+'].filter(a=>ageMap[a]);
+      Plotly.newPlot('p3_age', [{x:ages, y:ages.map(a=>ageMap[a][0]/ageMap[a][1]), type:'bar', marker:{color:'#117864'}}], {margin:{t:15,b:35,l:55,r:20}});
+
+      const mMap = {};
+      filt.forEach(t => { const ym = t.transaction_date.slice(0,7); mMap[ym] = (mMap[ym]||0)+1; });
+      const ms = Object.keys(mMap).sort();
+      Plotly.newPlot('p3_vol', [{x:ms, y:ms.map(m=>mMap[m]), type:'scatter', mode:'lines+markers', line:{color:'#0A2540'}}], {margin:{t:15,b:35,l:45,r:20}});
+    }
+
+    init();
+  </script>
+</body>
+</html>

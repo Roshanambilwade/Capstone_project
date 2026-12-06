@@ -1,0 +1,46 @@
+// =============================================================================
+// Bluestock Fintech - Mutual Fund Analytics Platform
+// Power BI DAX Measures (Day 5)
+// =============================================================================
+
+// --- Page 1: Industry Overview ---
+Total Industry AUM (Latest Lakh Cr) = 81.00
+Latest Monthly SIP Inflow (Cr) = MAX(fact_sip_industry[sip_inflow_crore])
+Total Active Folios (Cr) = MAX(fact_industry_folios[total_folios_crore])
+Total Industry Schemes = 1908
+
+AMC Latest AUM (Lakh Cr) = 
+VAR LatestDate = MAX(fact_aum[date])
+RETURN CALCULATE(SUM(fact_aum[aum_lakh_crore]), fact_aum[date] = LatestDate)
+
+// --- Page 2: Fund Performance ---
+Avg 3Y CAGR (%) = AVERAGE(fact_performance[return_3yr_pct])
+Avg Sharpe Ratio = AVERAGE(fact_performance[sharpe_ratio])
+Avg Alpha (%) = AVERAGE(fact_performance[alpha])
+Scheme AUM (Cr) = SUM(fact_performance[aum_crore])
+
+Indexed NAV (Base 100) = 
+VAR FirstDate = CALCULATE(MIN(fact_nav[date]), ALLSELECTED(dim_date))
+VAR BaseNAV = CALCULATE(AVERAGE(fact_nav[nav]), dim_date[date] = FirstDate)
+VAR CurrentNAV = AVERAGE(fact_nav[nav])
+RETURN DIVIDE(CurrentNAV, BaseNAV, 0) * 100
+
+// --- Page 3: Investor Analytics ---
+Total Transaction Value (Cr) = DIVIDE(SUM(fact_transactions[amount_inr]), 10000000, 0)
+Total Transactions = COUNTROWS(fact_transactions)
+Avg Ticket Size (INR) = AVERAGE(fact_transactions[amount_inr])
+Avg SIP Amount (INR) = CALCULATE(AVERAGE(fact_transactions[amount_inr]), fact_transactions[transaction_type] = "SIP")
+
+T30 Volume Share (%) = 
+DIVIDE(
+    CALCULATE(COUNTROWS(fact_transactions), fact_transactions[city_tier] = "T30"),
+    COUNTROWS(fact_transactions),
+    0
+) * 100
+
+// --- Page 4: SIP & Market Trends ---
+SIP Accounts YoY Growth (%) = 
+VAR LatestAccounts = CALCULATE(MAX(fact_sip_industry[active_sip_accounts_crore]), LASTDATE(fact_sip_industry[month]))
+RETURN AVERAGE(fact_sip_industry[yoy_growth_pct])
+
+FY25 Category Net Inflow (Cr) = SUM(fact_category_inflows[net_inflow_crore])
